@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Bookmark</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .add-container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    input {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    input:focus {
+      border-color: #3498db;
+    }
+    button {
+      padding: 12px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:disabled {
+      background-color: #bdc3c7;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled) {
+      background-color: #2980b9;
+    }
+    .error {
+      color: #e74c3c;
+      font-size: 14px;
+      margin-top: -10px;
+      text-align: center;
+    }
+    .form-error {
+      color: #e74c3c;
+      font-size: 16px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    a {
+      color: #3498db;
+      text-decoration: none;
+      text-align: center;
+      display: block;
+      margin-top: 15px;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="add-container">
+    <h1>Add Bookmark</h1>
+    <% if (error) { %>
+      <p class="form-error"><%= error %></p>
+    <% } %>
+    <form method="POST" action="/bookmarks/add" id="add-form">
+      <input type="text" name="title" id="title" placeholder="Title" required>
+      <span class="error" id="title-error">Title must be at least 1 character</span>
+      <input type="url" name="url" id="url" placeholder="URL (e.g., https://example.com)" required>
+      <span class="error" id="url-error">Please enter a valid URL</span>
+      <button type="submit" id="submit-btn" disabled>Add</button>
+    </form>
+    <a href="/bookmarks">Back to Bookmarks</a>
+  </div>
+
+  <script>
+    const form = document.getElementById('add-form');
+    const titleInput = document.getElementById('title');
+    const urlInput = document.getElementById('url');
+    const submitBtn = document.getElementById('submit-btn');
+    const titleError = document.getElementById('title-error');
+    const urlError = document.getElementById('url-error');
+
+    // Simple URL validation regex
+    const urlPattern = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w- ./?%&=]*)?$/i;
+
+    function validateForm() {
+      const title = titleInput.value.trim();
+      const url = urlInput.value.trim();
+      let isValid = true;
+
+      if (title.length < 1) {
+        titleError.style.display = 'block';
+        isValid = false;
+      } else {
+        titleError.style.display = 'none';
+      }
+
+      if (!urlPattern.test(url)) {
+        urlError.style.display = 'block';
+        isValid = false;
+      } else {
+        urlError.style.display = 'none';
+      }
+
+      submitBtn.disabled = !isValid;
+    }
+
+    titleInput.addEventListener('input', validateForm);
+    urlInput.addEventListener('input', validateForm);
+
+    form.addEventListener('submit', (e) => {
+      if (submitBtn.disabled) {
+        e.preventDefault();
+      }
+      // Ensure URL has protocol if missing
+      if (!urlInput.value.startsWith('http://') && !urlInput.value.startsWith('https://')) {
+        urlInput.value = 'https://' + urlInput.value;
+      }
+    });
+  </script>
+</body>
+</html>

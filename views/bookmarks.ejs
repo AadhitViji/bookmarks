@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bookmarks</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    a {
+      color: #3498db;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .nav-links {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .nav-links a {
+      margin: 0 10px;
+    }
+    .search-container {
+      position: relative;
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+    .search-container form {
+      display: flex;
+      gap: 10px;
+    }
+    #search-input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    #search-input:focus {
+      border-color: #3498db;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    #search-results {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      max-height: 200px;
+      overflow-y: auto;
+      position: absolute;
+      background: white;
+      width: 100%;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      z-index: 10;
+      display: none;
+    }
+    #search-results ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    #search-results li {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    #search-results li:hover,
+    #search-results li.selected {
+      background-color: #f0f0f0;
+    }
+    #search-results li:last-child {
+      border-bottom: none;
+    }
+    .bookmark-list {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .bookmark-list ul {
+      list-style: none;
+      padding: 0;
+    }
+    .bookmark-list li {
+      background: white;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bookmark-list li a.action.delete-btn {
+      margin-left: 10px;
+      color: #e74c3c;
+      padding: 5px 10px;
+      border-radius: 3px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .bookmark-list li a.action.delete-btn:hover {
+      background-color: #e74c3c;
+      color: white;
+      text-decoration: none;
+    }
+    .bookmark-list li a.action.edit-btn {
+      margin-left: 10px;
+      color: #3498db;
+      padding: 5px 10px;
+      border-radius: 3px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .bookmark-list li a.action.edit-btn:hover {
+      background-color: #3498db;
+      color: white;
+      text-decoration: none;
+    }
+    .pagination {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .pagination a {
+      margin: 0 5px;
+      padding: 5px 10px;
+      background: #ecf0f1;
+      border-radius: 3px;
+    }
+    .pagination a:hover {
+      background: #bdc3c7;
+    }
+    .loading {
+      font-style: italic;
+      color: #7f8c8d;
+    }
+  </style>
+</head>
+<body>
+  <h1>Your Bookmarks</h1>
+  <div class="nav-links">
+    <a href="/bookmarks/add">Add Bookmark</a> | <a href="/logout">Logout</a>
+  </div>
+  <div class="search-container">
+    <form method="GET" action="/bookmarks">
+      <input type="text" id="search-input" name="search" value="<%= search %>" placeholder="Search title or URL">
+      <button type="submit">Search</button>
+    </form>
+    <div id="search-results">
+      <ul id="results-list"></ul>
+    </div>
+  </div>
+  <% if (search) { %>
+    <p style="text-align: center;"><a href="/bookmarks">Back to All Bookmarks</a></p>
+  <% } %>
+  <div class="bookmark-list">
+    <ul>
+      <% bookmarks.forEach(bookmark => { %>
+        <li>
+          <span>
+            <%= bookmark.title %> - <a href="<%= bookmark.url %>" target="_blank"><%= bookmark.url %></a> 
+            (Added: <%= bookmark.addedAt.toLocaleString() %>)
+          </span>
+          <span>
+            <a href="/bookmarks/edit/<%= bookmark._id %>" class="action edit-btn">Edit</a>
+            <a href="/bookmarks/delete/<%= bookmark._id %>" class="action delete-btn" data-id="<%= bookmark._id %>">Delete</a>
+          </span>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+  <div class="pagination">
+    <% if (currentPage > 1) { %>
+      <a href="?page=<%= currentPage - 1 %>&limit=3&search=<%= search %>">Previous</a>
+    <% } %>
+    <% for (let i = 1; i <= totalPages; i++) { %>
+      <a href="?page=<%= i %>&limit=3&search=<%= search %>"><%= i %></a>
+    <% } %>
+    <% if (currentPage < totalPages) { %>
+      <a href="?page=<%= currentPage + 1 %>&limit=3&search=<%= search %>">Next</a>
+    <% } %>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('search-input');
+    const resultsContainer = document.getElementById('search-results');
+    const resultsList = document.getElementById('results-list');
+    let selectedIndex = -1;
+
+    // Debounce function to limit API calls
+    function debounce(func, wait) {
+      let timeout;
+      return function (...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+      };
+    }
+
+    // Fetch search results
+    const fetchResults = debounce(async () => {
+      const query = searchInput.value.trim();
+      if (query.length === 0) {
+        resultsContainer.style.display = 'none';
+        return;
+      }
+
+      resultsList.innerHTML = '<li class="loading">Loading...</li>';
+      resultsContainer.style.display = 'block';
+
+      try {
+        const response = await fetch(`/bookmarks/search?q=${encodeURIComponent(query)}`);
+        const bookmarks = await response.json();
+
+        resultsList.innerHTML = '';
+        if (bookmarks.length > 0) {
+          bookmarks.forEach((bookmark, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<a href="${bookmark.url}" target="_blank">${bookmark.title}</a> - ${bookmark.url}`;
+            li.dataset.index = index;
+            li.addEventListener('click', () => {
+              searchInput.value = bookmark.title;
+              resultsContainer.style.display = 'none';
+            });
+            resultsList.appendChild(li);
+          });
+          selectedIndex = -1; // Reset selection
+          resultsContainer.style.display = 'block';
+        } else {
+          resultsList.innerHTML = '<li>No results found</li>';
+          resultsContainer.style.display = 'block';
+        }
+      } catch (error) {
+        console.error('Error fetching search results:', error);
+        resultsList.innerHTML = '<li>Error loading results</li>';
+        resultsContainer.style.display = 'block';
+      }
+    }, 300);
+
+    // Handle input
+    searchInput.addEventListener('input', fetchResults);
+
+    // Keyboard navigation
+    searchInput.addEventListener('keydown', (e) => {
+      const items = resultsList.querySelectorAll('li:not(.loading)');
+      if (items.length === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+        updateSelection();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIndex = Math.max(selectedIndex - 1, -1);
+        updateSelection();
+      } else if (e.key === 'Enter' && selectedIndex >= 0) {
+        e.preventDefault();
+        const selectedItem = items[selectedIndex];
+        searchInput.value = selectedItem.textContent.split(' - ')[0];
+        resultsContainer.style.display = 'none';
+      }
+    });
+
+    function updateSelection() {
+      const items = resultsList.querySelectorAll('li:not(.loading)');
+      items.forEach((item, index) => {
+        item.classList.toggle('selected', index === selectedIndex);
+      });
+      if (selectedIndex >= 0) {
+        items[selectedIndex].scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    // Hide results when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!resultsContainer.contains(e.target) && e.target !== searchInput) {
+        resultsContainer.style.display = 'none';
+      }
+    });
+
+    // Add confirmation popup for delete buttons
+    document.querySelectorAll('.delete-btn').forEach(button => {
+      button.addEventListener('click', (e) => {
+        e.preventDefault(); // Prevent immediate navigation
+        const bookmarkId = button.getAttribute('data-id');
+        const confirmDelete = confirm(`Are you sure you want to delete the bookmark "${button.closest('li').querySelector('span').textContent.split(' - ')[0]}"?`);
+        if (confirmDelete) {
+          window.location.href = `/bookmarks/delete/${bookmarkId}`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

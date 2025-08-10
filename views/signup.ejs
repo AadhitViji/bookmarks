@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Signup</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .signup-container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    input {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    input:focus {
+      border-color: #3498db;
+    }
+    button {
+      padding: 12px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:disabled {
+      background-color: #bdc3c7;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled) {
+      background-color: #2980b9;
+    }
+    .error {
+      color: #e74c3c;
+      font-size: 14px;
+      margin-top: -10px;
+      display: none;
+    }
+    a {
+      color: #3498db;
+      text-decoration: none;
+      text-align: center;
+      display: block;
+      margin-top: 15px;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="signup-container">
+    <h1>Signup</h1>
+    <form method="POST" action="/signup" id="signup-form">
+      <input type="text" name="username" id="username" placeholder="Username" required>
+      <span class="error" id="username-error">Username must be at least 3 characters</span>
+      <input type="password" name="password" id="password" placeholder="Password" required>
+      <span class="error" id="password-error">Password must be at least 6 characters</span>
+      <input type="password" id="confirm-password" placeholder="Confirm Password" required>
+      <span class="error" id="confirm-error">Passwords do not match</span>
+      <button type="submit" id="submit-btn" disabled>Signup</button>
+    </form>
+    <a href="/login">Already have an account? Login</a>
+  </div>
+
+  <script>
+    const form = document.getElementById('signup-form');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm-password');
+    const submitBtn = document.getElementById('submit-btn');
+    const usernameError = document.getElementById('username-error');
+    const passwordError = document.getElementById('password-error');
+    const confirmError = document.getElementById('confirm-error');
+
+    function validateForm() {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      const confirmPassword = confirmPasswordInput.value.trim();
+      let isValid = true;
+
+      if (username.length < 3) {
+        usernameError.style.display = 'block';
+        isValid = false;
+      } else {
+        usernameError.style.display = 'none';
+      }
+
+      if (password.length < 6) {
+        passwordError.style.display = 'block';
+        isValid = false;
+      } else {
+        passwordError.style.display = 'none';
+      }
+
+      if (password !== confirmPassword || confirmPassword === '') {
+        confirmError.style.display = 'block';
+        isValid = false;
+      } else {
+        confirmError.style.display = 'none';
+      }
+
+      submitBtn.disabled = !isValid;
+    }
+
+    usernameInput.addEventListener('input', validateForm);
+    passwordInput.addEventListener('input', validateForm);
+    confirmPasswordInput.addEventListener('input', validateForm);
+
+    form.addEventListener('submit', (e) => {
+      if (submitBtn.disabled) {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
